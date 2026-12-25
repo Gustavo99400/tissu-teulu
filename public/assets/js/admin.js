@@ -2,7 +2,8 @@
 import { firebase } from './firebase.js';
 import { AJUSTES } from './datos.js';
 import { esc, soles, slugificar, soloNumeros } from './plantillas.js';
-import { icono, ilustracion, TIPOS, TONOS } from './arte.js';
+import { ilustracion, TIPOS, TONOS } from './arte.js';
+import { ico } from './iconos-admin.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -40,11 +41,11 @@ const pendientes = () => reclamos.filter(r => r.estado !== 'atendido');
 function marco(titulo, cuerpo, { atras = '', guardar = '' } = {}) {
   const seccion = rutaActual.split('/')[0] || 'inicio';
   const activa = seccion === 'producto' || seccion === 'nuevo' ? 'productos' : seccion;
-  const menu = [['inicio', 'Inicio', 'Hecho a mano'], ['productos', 'Productos', 'Amigurumi'], ['tienda', 'Mi tienda', 'Personalizado'], ['reclamos', 'Reclamos', 'Pedidos']];
-  raiz.innerHTML = `<header class="barra">${atras ? `<a class="atras" href="#${atras}" aria-label="Volver">‹</a>` : '<img src="/assets/img/logo-claro.webp" alt="">'}<b>${titulo}</b><a class="ver" href="/" target="_blank">Ver tienda ↗</a></header>
+  const menu = [['inicio', 'Inicio'], ['productos', 'Productos'], ['tienda', 'Mi tienda'], ['reclamos', 'Reclamos']];
+  raiz.innerHTML = `<header class="barra">${atras ? `<a class="atras" href="#${atras}" aria-label="Volver">${ico('volver', 26)}</a>` : '<img src="/assets/img/logo-claro.webp" alt="">'}<b>${titulo}</b><a class="ver" href="/" target="_blank">Ver tienda ${ico('fuera', 16)}</a></header>
 <main class="panel${guardar ? ' con-guardar' : ''}">${cuerpo}</main>
 ${guardar ? `<div class="guardar"><button class="btn" form="${guardar}">Guardar cambios</button></div>` : ''}
-<nav class="menu">${menu.map(([h, t, i]) => `<a href="#${h}" class="${h === activa ? 'activo' : ''}">${icono(i, 26)}<span>${t}</span>${h === 'reclamos' && pendientes().length ? `<em>${pendientes().length}</em>` : ''}</a>`).join('')}</nav>`;
+<nav class="menu">${menu.map(([h, t]) => `<a href="#${h}" class="${h === activa ? 'activo' : ''}">${ico(h, 28)}<span>${t}</span>${h === 'reclamos' && pendientes().length ? `<em>${pendientes().length}</em>` : ''}</a>`).join('')}</nav>`;
   window.scrollTo(0, 0);
 }
 
@@ -58,10 +59,10 @@ function inicio() {
     [!!(ajustes.ruc && ajustes.razonSocial), 'Completa tu nombre y RUC', 'Se muestran en el Libro de Reclamaciones', 'tienda/contacto']
   ];
   const hechos = pasos.filter(p => p[0]).length;
-  marco('Hola 👋', `${pendientes().length ? `<a class="alerta" href="#reclamos"><b>Tienes ${pendientes().length} reclamo(s) por responder</b><span>Toca para verlos</span></a>` : ''}
-<div class="accesos"><a href="#nuevo" class="principal-acceso">＋<span>Agregar producto</span></a><a href="#productos">${icono('Amigurumi', 34)}<span>${propios} producto(s)</span></a><a href="#tienda/portada">${icono('Personalizado', 34)}<span>Cambiar textos</span></a></div>
-${hechos < pasos.length ? `<section class="caja"><h2>Deja lista tu tienda</h2><div class="progreso"><i style="width:${hechos / pasos.length * 100}%"></i></div><p class="tenue">${hechos} de ${pasos.length} pasos listos</p>${pasos.map(([ok, t, d, h]) => `<a class="paso ${ok ? 'ok' : ''}" href="#${h}"><i>${ok ? '✓' : ''}</i><div><b>${t}</b><small>${d}</small></div><span>›</span></a>`).join('')}</section>` : '<section class="caja centro"><h2>Tu tienda está lista 🎉</h2><p>Los cambios que guardes se ven en la web al instante.</p></section>'}
-<p class="centro"><button class="enlace" data-salir>Cerrar sesión (${esc(usuario?.email || '')})</button></p>`);
+  marco('Hola', `${pendientes().length ? `<a class="alerta" href="#reclamos">${ico('alerta', 30)}<b>Tienes ${pendientes().length} reclamo(s) por responder</b><span>Toca para verlos</span></a>` : ''}
+<div class="accesos"><a href="#nuevo" class="principal-acceso">${ico('mas', 40)}<span>Agregar producto</span></a><a href="#productos"><i>${ico('productos', 30)}</i><span>${propios} producto(s)</span></a><a href="#tienda/portada"><i>${ico('textos', 30)}</i><span>Cambiar textos</span></a></div>
+${hechos < pasos.length ? `<section class="caja"><h2>Deja lista tu tienda</h2><div class="progreso"><i style="width:${hechos / pasos.length * 100}%"></i></div><p class="tenue">${hechos} de ${pasos.length} pasos listos</p>${pasos.map(([ok, t, d, h]) => `<a class="paso ${ok ? 'ok' : ''}" href="#${h}"><i>${ok ? ico('ok', 16) : ''}</i><div><b>${t}</b><small>${d}</small></div>${ico('ir', 18)}</a>`).join('')}</section>` : `<section class="caja centro">${ico('celebra', 52)}<h2>Tu tienda está lista</h2><p>Los cambios que guardes se ven en la web al instante.</p></section>`}
+<p class="centro"><button class="enlace" data-salir>${ico('salir', 18)} Cerrar sesión (${esc(usuario?.email || '')})</button></p>`);
 }
 
 /* ---------- productos ---------- */
@@ -72,14 +73,14 @@ function filas() {
   if (!l.length) return '<div class="caja centro">No hay productos aquí.</div>';
   return l.map(p => `<article class="item${p.visible ? '' : ' oculto'}"><a href="#producto/${esc(p.id)}" class="mini">${miniatura(p)}</a>
 <a href="#producto/${esc(p.id)}" class="datos"><b>${esc(p.nombre)}</b><span>${soles(p.precio)}</span><small>${esc(p.categoria)} · toca para editar</small></a>
-<div class="rapidos"><button data-alternar="visible" data-id="${esc(p.id)}" class="${p.visible ? 'si' : ''}">${p.visible ? '👁 Visible' : '🚫 Oculto'}</button><button data-alternar="destacado" data-id="${esc(p.id)}" class="${p.destacado ? 'si' : ''}">${p.destacado ? '★ En portada' : '☆ Portada'}</button></div></article>`).join('');
+<div class="rapidos"><button data-alternar="visible" data-id="${esc(p.id)}" class="${p.visible ? 'si' : ''}">${p.visible ? ico('visible', 20) + ' Visible' : ico('oculto', 20) + ' Oculto'}</button><button data-alternar="destacado" data-id="${esc(p.id)}" class="${p.destacado ? 'si' : ''}">${ico('estrella', 20)} ${p.destacado ? 'En portada' : 'Portada'}</button></div></article>`).join('');
 }
 function listado() {
   const opciones = ['Todos', ...ajustes.categorias, 'Ocultos'];
-  marco('Productos', productos.length ? `<a class="btn ancho-total" href="#nuevo">＋ Agregar producto</a>
-<input type="search" data-buscar placeholder="🔍 Buscar por nombre" value="${esc(busqueda)}" aria-label="Buscar">
+  marco('Productos', productos.length ? `<a class="btn ancho-total" href="#nuevo">${ico('mas', 22)} Agregar producto</a>
+<input type="search" data-buscar placeholder="Buscar por nombre" value="${esc(busqueda)}" aria-label="Buscar">
 <div class="desliza">${opciones.map(o => `<button data-filtro="${esc(o)}" class="${o === filtro ? 'activo' : ''}">${esc(o)}</button>`).join('')}</div><div id="lista">${filas()}</div>`
-    : `<div class="caja centro">${ilustracion('oso', 'cafe')}<h2>Aún no tienes productos</h2><p>Sube el primero: con una foto, un nombre y un precio basta.</p><a class="btn" href="#nuevo">＋ Agregar mi primer producto</a></div>`);
+    : `<div class="caja centro">${ilustracion('oso', 'cafe')}<h2>Aún no tienes productos</h2><p>Sube el primero: con una foto, un nombre y un precio basta.</p><a class="btn" href="#nuevo">${ico('mas', 22)} Agregar mi primer producto</a></div>`);
   verFotos();
 }
 
@@ -93,8 +94,8 @@ async function verFotos() {
 
 /* ---------- editor de producto ---------- */
 function pintarFotos() {
-  $('#fotos').innerHTML = ed.fotos.map((id, i) => `<figure><img data-ver="${esc(id)}" alt="Foto ${i + 1}">${i ? `<button type="button" data-principal="${i}">Hacer principal</button>` : '<em>Principal</em>'}<button type="button" class="x" data-quitar="${i}" aria-label="Quitar foto">✕</button></figure>`).join('')
-    + (ed.fotos.length < 5 ? `<label class="subir">${subiendo ? '<span class="giro"></span>Subiendo…' : '<b>📷</b>Agregar foto'}<input type="file" accept="image/*" multiple data-subir ${subiendo ? 'disabled' : ''}></label>` : '');
+  $('#fotos').innerHTML = ed.fotos.map((id, i) => `<figure><img data-ver="${esc(id)}" alt="Foto ${i + 1}">${i ? `<button type="button" data-principal="${i}">Hacer principal</button>` : '<em>Principal</em>'}<button type="button" class="x" data-quitar="${i}" aria-label="Quitar foto">${ico('quitar', 16)}</button></figure>`).join('')
+    + (ed.fotos.length < 5 ? `<label class="subir">${subiendo ? '<span class="giro"></span>Subiendo…' : ico('camara', 40) + 'Agregar foto'}<input type="file" accept="image/*" multiple data-subir ${subiendo ? 'disabled' : ''}></label>` : '');
   const b = $('.guardar .btn'); if (b) { b.disabled = subiendo; b.textContent = subiendo ? 'Espera, subiendo fotos…' : 'Guardar producto'; }
   verFotos();
 }
@@ -111,7 +112,7 @@ ${campo('Nombre del producto', 'nombre', p.nombre, { placeholder: 'Ej. Osito con
 <div class="campo"><span>Categoría</span>${chips('categoria', [...new Set([...ajustes.categorias, p.categoria].filter(Boolean))].map(c => [c, c]), p.categoria)}</div></section>
 <section class="caja"><h2><i>3</i> Descripción</h2>
 ${area('Cuenta cómo es', 'descripcion', p.descripcion, { rows: 5, placeholder: 'De qué está hecho, para quién es, para qué ocasión…' })}
-<button type="button" class="enlace" data-sugerir>✨ Escribir un borrador por mí</button></section>
+<button type="button" class="enlace" data-sugerir>${ico('magia', 20)} Escribir un borrador por mí</button></section>
 <details class="caja"><summary>Más detalles (opcional)</summary>
 ${campo('Tamaño', 'tamano', p.tamano, { placeholder: 'Ej. 20 cm de alto' })}${campo('Material', 'material', p.material, { placeholder: 'Ej. hilo de algodón' })}${campo('Tiempo de entrega', 'plazo', p.plazo, { placeholder: 'Ej. 5 días' })}
 ${campo('Colores para elegir', 'colores', (p.colores || []).join(', '), { placeholder: 'Rosa, celeste, crema', ayuda: 'Sepáralos con comas.' })}
@@ -119,7 +120,7 @@ ${campo('Colores para elegir', 'colores', (p.colores || []).join(', '), { placeh
 <div class="campo"><span>Dibujo si no hay foto</span>${chips('tipo', TIPOS.map(t => [t, t]), il.tipo)}${chips('tono', TONOS.map(t => [t, t]), il.tono)}</div>
 ${campo('Posición en la lista', 'orden', p.orden ?? 10, { type: 'number', inputmode: 'numeric', ayuda: 'El número más bajo aparece primero.' })}</details>
 <section class="caja">${interruptor('visible', p.visible !== false, 'Mostrar en la tienda', 'Apágalo para esconderlo sin borrarlo.')}${interruptor('destacado', p.destacado, 'Destacar en la portada', 'Aparece en la primera página.')}</section>
-${id ? '<p class="centro"><button type="button" class="peligro" data-borrar>🗑 Eliminar este producto</button></p>' : ''}</form>`, { atras: 'productos', guardar: 'f-producto' });
+${id ? `<p class="centro"><button type="button" class="peligro" data-borrar>${ico('borrar', 20)} Eliminar este producto</button></p>` : ''}</form>`, { atras: 'productos', guardar: 'f-producto' });
   form = $('#f-producto');
   pintarFotos();
 }
@@ -163,39 +164,39 @@ async function guardarProducto(f) {
   const ref = p.id ? fs.doc(db, 'productos', p.id) : fs.doc(fs.collection(db, 'productos'));
   await fs.setDoc(ref, { ...datos, actualizado: fs.serverTimestamp() });
   await borrarFotos(ed.borradas).catch(console.warn);
-  ed = null; sucio = false; await cargar(); aviso('✓ Producto guardado'); ir('productos');
+  ed = null; sucio = false; await cargar(); aviso('Producto guardado'); ir('productos');
   return true;
 }
 
 /* ---------- mi tienda ---------- */
 const lista = (nombre, valores, ejemplo) => `<div class="etiquetas" data-lista="${nombre}">${valores.map(v => etiqueta(nombre, v)).join('')}</div>
 <div class="agregar"><input type="text" placeholder="${ejemplo}" data-nuevo-de="${nombre}" aria-label="${ejemplo}"><button type="button" data-anadir="${nombre}">Agregar</button></div>`;
-const etiqueta = (nombre, v) => `<span>${esc(v)}<input type="hidden" name="${nombre}" value="${esc(v)}"><button type="button" data-quitar-etiqueta aria-label="Quitar ${esc(v)}">✕</button></span>`;
+const etiqueta = (nombre, v) => `<span>${esc(v)}<input type="hidden" name="${nombre}" value="${esc(v)}"><button type="button" data-quitar-etiqueta aria-label="Quitar ${esc(v)}">${ico('quitar', 14)}</button></span>`;
 const pregunta = (f = { p: '', r: '' }) => `<section class="caja pregunta">${campo('Pregunta', 'p', f.p)}${area('Respuesta', 'r', f.r)}<button type="button" class="peligro" data-quitar-pregunta>Quitar esta pregunta</button></section>`;
 const PALETAS = [['Terracota', '#A9472F', '#F2C9BD', '#FBF5EC'], ['Salvia', '#4F6B4C', '#D5E0D0', '#F8F8F1'], ['Lavanda', '#6B4E8A', '#E3D7EF', '#FBF8FD'], ['Cielo', '#2F5F85', '#CFE2EF', '#F7FAFC']];
 
 const SECCIONES = {
-  contacto: ['📱', 'Contacto y negocio', 'WhatsApp, redes, RUC y dirección', a => `<section class="caja"><h2>Para que te escriban</h2>
+  contacto: ['contacto', 'Contacto y negocio', 'WhatsApp, redes, RUC y dirección', a => `<section class="caja"><h2>Para que te escriban</h2>
 ${campo('WhatsApp', 'whatsapp', a.whatsapp.replace(/^51/, ''), { type: 'tel', inputmode: 'numeric', placeholder: '999 999 999', ayuda: 'Tu número de 9 dígitos.' })}
 ${campo('Instagram', 'instagram', a.instagram, { placeholder: '@tu_usuario o el enlace' })}${campo('Facebook', 'facebook', a.facebook, { placeholder: 'https://facebook.com/…' })}${campo('TikTok', 'tiktok', a.tiktok, { placeholder: '@tu_usuario o el enlace' })}${campo('Correo', 'correo', a.correo, { type: 'email' })}</section>
 <section class="caja"><h2>Datos de tu negocio</h2>${campo('Tu nombre o razón social', 'razonSocial', a.razonSocial)}${campo('RUC', 'ruc', a.ruc, { inputmode: 'numeric', maxlength: 11 })}${campo('Dirección que se muestra', 'direccion', a.direccion, { placeholder: 'Ej. Yanahuara, Arequipa' })}</section>`],
-  portada: ['🏠', 'Textos de la portada', 'Lo primero que ve el cliente', a => `<section class="caja">
+  portada: ['portada', 'Textos de la portada', 'Lo primero que ve el cliente', a => `<section class="caja">
 ${area('Franja de arriba', 'anuncio', a.anuncio, { rows: 2, ayuda: 'Ideal para promociones o fechas especiales.' })}${campo('Frase escrita a mano', 'heroEtiqueta', a.heroEtiqueta)}${area('Título grande', 'heroTitulo', a.heroTitulo, { rows: 2 })}${area('Texto debajo del título', 'heroTexto', a.heroTexto)}</section>
 <section class="caja">${area('Nuestra historia', 'nosotros', a.nosotros, { rows: 8, ayuda: 'Se muestra en la página «Nosotros».' })}</section>`],
-  categorias: ['🧶', 'Categorías', 'Cómo ordenas tus productos', a => `<section class="caja">${lista('categorias', a.categorias, 'Nueva categoría')}${interruptor('mostrarEjemplos', a.mostrarEjemplos, 'Mostrar dibujos de muestra', 'Solo se ven mientras no tengas productos.')}</section>`],
-  envios: ['🛵', 'Envíos y pagos', 'Distritos, entregas y formas de pago', a => `<section class="caja"><h2>Distritos donde entregas</h2>${lista('zonas', a.zonas, 'Agregar distrito')}</section>
+  categorias: ['categorias', 'Categorías', 'Cómo ordenas tus productos', a => `<section class="caja">${lista('categorias', a.categorias, 'Nueva categoría')}${interruptor('mostrarEjemplos', a.mostrarEjemplos, 'Mostrar dibujos de muestra', 'Solo se ven mientras no tengas productos.')}</section>`],
+  envios: ['envios', 'Envíos y pagos', 'Distritos, entregas y formas de pago', a => `<section class="caja"><h2>Distritos donde entregas</h2>${lista('zonas', a.zonas, 'Agregar distrito')}</section>
 <section class="caja">${area('Entregas en Arequipa', 'envioArequipa', a.envioArequipa)}${area('Envíos al resto del Perú', 'envioPeru', a.envioPeru)}${area('Formas de pago', 'pagos', a.pagos, { rows: 2 })}</section>`],
-  preguntas: ['❓', 'Preguntas frecuentes', 'Respuestas a lo que siempre te preguntan', a => `<div id="preguntas">${a.faq.map(pregunta).join('')}</div><button type="button" class="btn claro ancho-total" data-otra-pregunta>＋ Agregar pregunta</button>`],
-  colores: ['🎨', 'Colores de la tienda', 'Elige una combinación', a => `<section class="caja"><h2>Combinaciones listas</h2><div class="paletas">${PALETAS.map(([n, x, y, z]) => `<button type="button" data-paleta="${x},${y},${z}"><i style="background:${x}"></i><i style="background:${y}"></i><i style="background:${z}"></i><span>${n}</span></button>`).join('')}</div>
+  preguntas: ['preguntas', 'Preguntas frecuentes', 'Respuestas a lo que siempre te preguntan', a => `<div id="preguntas">${a.faq.map(pregunta).join('')}</div><button type="button" class="btn claro ancho-total" data-otra-pregunta>${ico('mas', 22)} Agregar pregunta</button>`],
+  colores: ['colores', 'Colores de la tienda', 'Elige una combinación', a => `<section class="caja"><h2>Combinaciones listas</h2><div class="paletas">${PALETAS.map(([n, x, y, z]) => `<button type="button" data-paleta="${x},${y},${z}"><i style="background:${x}"></i><i style="background:${y}"></i><i style="background:${z}"></i><span>${n}</span></button>`).join('')}</div>
 <div class="colores">${campo('Principal', 'colorPrincipal', a.colorPrincipal, { type: 'color' })}${campo('Suave', 'colorSuave', a.colorSuave, { type: 'color' })}${campo('Fondo', 'colorFondo', a.colorFondo, { type: 'color' })}</div></section>`],
-  google: ['🔎', 'Aparecer en Google', 'Cómo se ve tu tienda al buscarla', a => `<section class="caja"><div class="vista-google"><small>${esc(location.host)}</small><b data-g="seoTitulo">${esc(a.seoTitulo)}</b><p data-g="seoDescripcion">${esc(a.seoDescripcion)}</p></div>
+  google: ['google', 'Aparecer en Google', 'Cómo se ve tu tienda al buscarla', a => `<section class="caja"><div class="vista-google"><small>${esc(location.host)}</small><b data-g="seoTitulo">${esc(a.seoTitulo)}</b><p data-g="seoDescripcion">${esc(a.seoDescripcion)}</p></div>
 ${campo('Título', 'seoTitulo', a.seoTitulo, { ayuda: 'Ideal: hasta 60 letras. Menciona «Arequipa».' })}${area('Descripción', 'seoDescripcion', a.seoDescripcion, { ayuda: 'Ideal: hasta 160 letras.' })}</section>
 <details class="caja"><summary>Opciones avanzadas</summary>${campo('Dominio propio', 'dominio', a.dominio, { placeholder: 'https://tudominio.pe' })}${campo('Código de Google Search Console', 'googleVerificacion', a.googleVerificacion)}${campo('Libro de Reclamaciones externo', 'libroExterno', a.libroExterno, { placeholder: 'https://…', ayuda: 'Solo si usas el de otra plataforma.' })}</details>
 <p class="nota">Google recibe estos cambios cuando se vuelve a publicar la web. Los visitantes los ven al instante.</p>`]
 };
 
 function tienda(clave) {
-  if (!clave) return marco('Mi tienda', `<p class="tenue">¿Qué quieres cambiar?</p>${Object.entries(SECCIONES).map(([k, [e, t, d]]) => `<a class="opcion" href="#tienda/${k}"><i>${e}</i><div><b>${t}</b><small>${d}</small></div><span>›</span></a>`).join('')}`);
+  if (!clave) return marco('Mi tienda', `<p class="tenue">¿Qué quieres cambiar?</p>${Object.entries(SECCIONES).map(([k, [e, t, d]]) => `<a class="opcion" href="#tienda/${k}"><i>${ico(e, 30)}</i><div><b>${t}</b><small>${d}</small></div>${ico('ir', 18)}</a>`).join('')}`);
   const s = SECCIONES[clave]; if (!s) return ir('tienda');
   marco(s[1], `<form id="f-ajustes" data-ajustes="${clave}" novalidate>${s[3](ajustes)}</form>`, { atras: 'tienda', guardar: 'f-ajustes' });
   form = $('#f-ajustes');
@@ -216,17 +217,17 @@ async function guardarAjustes(f) {
   }
   if (c.dominio) c.dominio = c.dominio.trim().replace(/\/+$/, '');
   await fs.setDoc(fs.doc(db, 'config', 'ajustes'), c, { merge: true });
-  Object.assign(ajustes, c); sucio = false; aviso('✓ Guardado. Ya se ve en tu tienda.'); ir('tienda');
+  Object.assign(ajustes, c); sucio = false; aviso('Guardado. Ya se ve en tu tienda.'); ir('tienda');
 }
 
 /* ---------- reclamos ---------- */
 const NOMBRES = { nombre: 'Cliente', documento: 'DNI / CE', telefono: 'Teléfono', correo: 'Correo', domicilio: 'Domicilio', apoderado: 'Apoderado', bien: 'Sobre un', monto: 'Monto S/', descripcion: 'Producto', detalle: 'Qué pasó', pedido: 'Qué pide' };
 function verReclamos() {
   marco('Reclamos', reclamos.length ? reclamos.map(r => { const d = plazo(r), ok = r.estado === 'atendido';
-    return `<details class="caja reclamo"><summary><div><b>${esc(r.nombre)}</b><small>${esc(r.tipo)} N.° ${esc(r.numero)} · ${r.fecha?.toDate().toLocaleDateString('es-PE') || ''}</small></div><em class="${ok ? 'bien' : d <= 3 ? 'urge' : ''}">${ok ? '✓ Respondido' : d < 0 ? 'Vencido' : `Quedan ${d} días`}</em></summary>
+    return `<details class="caja reclamo"><summary><div><b>${esc(r.nombre)}</b><small>${esc(r.tipo)} N.° ${esc(r.numero)} · ${r.fecha?.toDate().toLocaleDateString('es-PE') || ''}</small></div><em class="${ok ? 'bien' : d <= 3 ? 'urge' : ''}">${ok ? 'Respondido' : d < 0 ? 'Vencido' : `Quedan ${d} días`}</em></summary>
 <dl>${Object.entries(NOMBRES).filter(([k]) => r[k]).map(([k, t]) => `<dt>${t}</dt><dd>${esc(r[k])}</dd>`).join('')}</dl>
 <form data-responder="${esc(r.numero)}">${area('Tu respuesta', 'respuesta', r.respuesta, { rows: 4 })}<button class="btn">Guardar respuesta</button>
-<a class="btn claro" data-enviar-correo="${esc(r.correo)}" data-asunto="Respuesta a tu ${esc(r.tipo)} N.° ${esc(r.numero)}">✉ Enviar por correo</a></form></details>`; }).join('') + '<p class="centro tenue">Los días hábiles son aproximados: no descuentan feriados.</p><p class="centro"><button class="enlace" data-csv>Descargar todos (Excel)</button></p>'
+<a class="btn claro" data-enviar-correo="${esc(r.correo)}" data-asunto="Respuesta a tu ${esc(r.tipo)} N.° ${esc(r.numero)}">${ico('correo', 20)} Enviar por correo</a></form></details>`; }).join('') + `<p class="centro tenue">Los días hábiles son aproximados: no descuentan feriados.</p><p class="centro"><button class="enlace" data-csv>${ico('descargar', 18)} Descargar todos (Excel)</button></p>`
     : `<div class="caja centro">${ilustracion('gato', 'mostaza')}<h2>Sin reclamos</h2><p>Si alguien registra uno en tu Libro de Reclamaciones, aparecerá aquí. Tienes 15 días hábiles para responder.</p></div>`);
 }
 function descargar() {
@@ -338,7 +339,7 @@ document.addEventListener('submit', async e => {
       if (!respuesta) aviso('Escribe la respuesta primero.', true);
       else {
         await fs.updateDoc(fs.doc(db, 'reclamos', f.dataset.responder), { respuesta, estado: 'atendido', respondido: fs.serverTimestamp() });
-        await cargar(); verReclamos(); aviso('✓ Guardada. No olvides enviarla por correo.');
+        await cargar(); verReclamos(); aviso('Guardada. No olvides enviarla por correo.');
       }
     }
   } catch (err) { fallo(err); }
