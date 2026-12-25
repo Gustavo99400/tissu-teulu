@@ -1,0 +1,1 @@
+{ "name": "tissu-teulu", "private": true, "type": "module", "scripts": { "generar": "node generar.mjs", "publicar": "firebase deploy" } }

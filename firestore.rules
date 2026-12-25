@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ▼▼▼ CAMBIA ESTE CORREO por tu cuenta de Google (en minúsculas). Puedes agregar varios. ▼▼▼
+    function esAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['TU-CORREO@gmail.com'];
+    }
+    // ▲▲▲
+
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /productos/{id} {
+      allow read: if resource.data.visible == true || esAdmin();
+      allow write: if esAdmin();
+    }
+    match /fotos/{id} {
+      allow get: if true;
+      allow list: if esAdmin();
+      allow write: if esAdmin();
+    }
+
+    // Libro de Reclamaciones: cualquiera registra, solo el administrador lee y responde.
+    match /contadores/reclamos {
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1
+        && existsAfter(/databases/$(database)/documents/reclamos/1);
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1
+        && !exists(/databases/$(database)/documents/reclamos/$(string(request.resource.data.n)))
+        && existsAfter(/databases/$(database)/documents/reclamos/$(string(request.resource.data.n)));
+    }
+    match /reclamos/{id} {
+      allow create: if valido(id);
+      allow read, update: if esAdmin();
+      allow delete: if false;   // el libro debe conservarse
+    }
+    function texto(campo, max) {
+      return request.resource.data[campo] is string && request.resource.data[campo].size() <= max;
+    }
+    function obligatorio(campo, max) {
+      return texto(campo, max) && request.resource.data[campo].size() > 0;
+    }
+    function valido(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nombre','documento','telefono','correo','domicilio','apoderado','bien','monto','descripcion','tipo','detalle','pedido','numero','fecha','estado','respuesta'])
+        && id == string(d.numero)
+        && d.numero == getAfter(/databases/$(database)/documents/contadores/reclamos).data.n
+        && d.fecha == request.time && d.estado == 'pendiente' && d.respuesta == ''
+        && obligatorio('nombre', 120) && obligatorio('documento', 15) && obligatorio('telefono', 20)
+        && obligatorio('correo', 120) && obligatorio('domicilio', 200) && obligatorio('descripcion', 300)
+        && obligatorio('detalle', 1500) && obligatorio('pedido', 800)
+        && texto('apoderado', 120) && texto('monto', 15)
+        && d.bien in ['Producto','Servicio'] && d.tipo in ['Reclamo','Queja'];
+    }
+  }
+}
