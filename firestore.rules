@@ -2,10 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ▼▼▼ Pega aquí el UID de tu usuario (Firebase → Authentication → Usuarios). ▼▼▼
+    // ▼▼▼ Usuarios que pueden administrar (UID) ▼▼▼
     function esAdmin() {
       return request.auth != null
-        && request.auth.uid in ['PEGA-AQUI-TU-UID'];
+        && request.auth.uid in ['x1ZHqclWlFMN0lcgrzy7Plziiig1'];
     }
     // ▲▲▲
 
