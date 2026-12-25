@@ -5,11 +5,11 @@ Necesitas una computadora (una sola vez, unos 30 minutos) y una cuenta de Google
 - Anota el **ID del proyecto** (ejemplo: tissu-teulu-1a2b3). Tu web será https://ID.web.app
 - En Configuración del proyecto, «Tus apps», registra una **app web** (icono </>). No copies ningún código.
 - En «Firestore Database», crea la base de datos en modo producción, ubicación southamerica (la que aparezca disponible).
-- En «Authentication», «Método de acceso», activa **Google**.
+- En «Authentication», «Método de acceso», activa **Correo electrónico/contraseña** y crea tu usuario en «Usuarios».
 ## 2. Prepara los archivos
 - Descomprime tissu-teulu-web.zip.
 - Abre **.firebaserc** con el Bloc de notas y cambia TU-PROYECTO por tu ID.
-- Abre **firestore.rules** y cambia TU-CORREO@gmail.com por tu correo de Google, en minúsculas. Solo ese correo podrá administrar.
+- Abre **firestore.rules** y cambia PEGA-AQUI-TU-UID por el UID de tu usuario. Solo ese usuario podrá administrar.
 ## 3. Publica
 - Instala Node.js (versión LTS) desde nodejs.org.
 - Abre la terminal dentro de la carpeta del proyecto y escribe, una línea a la vez:
@@ -18,7 +18,7 @@ Necesitas una computadora (una sola vez, unos 30 minutos) y una cuenta de Google
 > firebase deploy
 - Cuando termine, ejecuta **firebase deploy** una segunda vez para que tome los datos de la base.
 ## 4. Configura tu tienda
-- Entra a https://ID.web.app/admin/ con tu cuenta de Google.
+- Entra a https://ID.web.app/admin/ con tu correo y contraseña.
 - En «Contacto y negocio» pon tu WhatsApp, Instagram, RUC y dirección visible. **Sin WhatsApp no llegan pedidos.**
 - Revisa envíos, pagos, preguntas y textos: los que vienen son una propuesta.
 - Agrega tus productos con fotos y precios. Las muestras desaparecen al crear el primero.
@@ -40,6 +40,6 @@ Firebase se sigue usando para la base de datos y el administrador. El plan Hobby
 
 1. Sube esta carpeta a un repositorio de GitHub e impórtalo en vercel.com/new.
 2. En Environment Variables agrega FIREBASE_PROJECT_ID, FIREBASE_API_KEY y FIREBASE_APP_ID (están en la configuración de tu app web de Firebase).
-3. En Firebase, Firestore, Reglas: pega el contenido de firestore.rules con tu correo y publica.
+3. En Firebase, Firestore, Reglas: pega el contenido de firestore.rules con tu UID y publica.
 4. En Firebase, Authentication, Configuración, Dominios autorizados: agrega tu dominio de Vercel.
 5. Para que Google reciba productos nuevos, usa «Redeploy» en Vercel.

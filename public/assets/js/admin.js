@@ -11,7 +11,7 @@ let db, fs, au, auth, ajustes = { ...AJUSTES }, productos = [], reclamos = [], p
 const cacheFotos = {};
 
 function aviso(t) { const a = $('.aviso'); a.textContent = t; a.hidden = false; clearTimeout(a.t); a.t = setTimeout(() => a.hidden = true, 4500); }
-const fallo = e => { console.error(e); aviso(e.code === 'permission-denied' ? 'Sin permiso: revisa tu correo en firestore.rules y vuelve a publicar las reglas.' : 'Error: ' + e.message); };
+const fallo = e => { console.error(e); aviso(e.code === 'permission-denied' ? 'Sin permiso: revisa tu UID en las reglas de Firestore y publícalas.' : 'Error: ' + e.message); };
 
 const campo = (l, n, v, tipo = 'text', extra = '') => `<label>${l}<input type="${tipo}" name="${n}" value="${esc(v ?? '')}" ${extra}></label>`;
 const area = (l, n, v, filas = 3) => `<label>${l}<textarea name="${n}" rows="${filas}">${esc(v ?? '')}</textarea></label>`;
@@ -102,7 +102,11 @@ async function cargar() {
 document.addEventListener('click', async e => {
   const t = e.target.closest('button, a'); if (!t) return; const d = t.dataset;
   try {
-    if ('entrar' in d) await au.signInWithPopup(auth, new au.GoogleAuthProvider());
+    if ('olvide' in d) {
+      const correo = t.form.correo.value.trim();
+      if (!correo) return aviso('Escribe tu correo arriba y vuelve a tocar.');
+      await au.sendPasswordResetEmail(auth, correo); aviso('Si la cuenta existe, te llegará un correo para cambiar la contraseña.');
+    }
     else if ('salir' in d) { e.preventDefault(); await au.signOut(auth); }
     else if (d.tab) { if (editando) { await borrarFotos(nuevas); editando = null; } pestana = d.tab; pintar(); }
     else if ('nuevo' in d) { editando = { categoria: ajustes.categorias[0], visible: true, destacado: true }; fotos = []; borradas = []; nuevas = []; pintar(); }
@@ -138,7 +142,16 @@ document.addEventListener('change', async e => {
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, boton = e.submitter; if (boton) boton.disabled = true;
   try {
-    if ('producto' in f.dataset) {
+    if ('login' in f.dataset) {
+      try { await au.signInWithEmailAndPassword(auth, f.correo.value.trim(), f.clave.value); }
+      catch (err) {
+        console.error(err.code);
+        aviso(err.code === 'auth/too-many-requests' ? 'Demasiados intentos. Espera unos minutos.'
+          : err.code === 'auth/operation-not-allowed' ? 'Falta activar «Correo/contraseña» en Firebase.'
+          : err.code === 'auth/network-request-failed' ? 'Sin conexión. Inténtalo otra vez.'
+          : 'Correo o contraseña incorrectos.');
+      }
+    } else if ('producto' in f.dataset) {
       const p = leerFormulario(f);
       let slug = p.slug || slugificar(p.nombre) || 'pieza';
       for (let n = 2, raizSlug = slug; productos.some(x => x.slug === slug && x.id !== p.id); n++) slug = `${raizSlug}-${n}`;
@@ -164,7 +177,9 @@ document.addEventListener('submit', async e => {
   if (boton) boton.disabled = false;
 });
 
-const puerta = msg => raiz.innerHTML = `<div class="ancho angosto centro bloque"><img src="/assets/img/logo.webp" width="160" alt="Tissu Teulu"><h1>Administrador</h1><p>${msg}</p><button class="btn" data-entrar>Entrar con Google</button></div>`;
+const puerta = msg => raiz.innerHTML = `<div class="ancho angosto centro bloque acceso"><img src="/assets/img/logo.webp" width="160" alt="Tissu Teulu"><h1>Administrador</h1><p>${msg}</p>
+<form data-login><label>Usuario (correo)<input name="correo" type="email" required autocomplete="username"></label><label>Contraseña<input name="clave" type="password" required autocomplete="current-password"></label>
+<button class="btn">Entrar</button><button type="button" class="enlace" data-olvide>Olvidé mi contraseña</button></form></div>`;
 
 (async () => {
   const fb = await firebase();

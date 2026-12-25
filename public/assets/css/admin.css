@@ -5,3 +5,4 @@
 .fotos{display:flex;flex-wrap:wrap;gap:10px}.fotos figure{position:relative;width:110px;height:110px}.fotos img{width:100%;height:100%;object-fit:cover;border-radius:14px}.fotos button{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:28px;height:28px;cursor:pointer}
 label.check{flex-direction:row;align-items:center;gap:8px}label.check input{width:20px;height:20px}input[type=color]{height:48px;padding:4px}
 .peligro{background:none;border:0;color:#a3261a;font-weight:800;cursor:pointer}
+.acceso{max-width:380px}.acceso form{display:grid;gap:14px;text-align:left;margin-top:18px}.enlace{background:none;border:0;color:var(--principal);font:700 .9rem Nunito,sans-serif;cursor:pointer;text-decoration:underline}

@@ -2,11 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ▼▼▼ CAMBIA ESTE CORREO por tu cuenta de Google (en minúsculas). Puedes agregar varios. ▼▼▼
+    // ▼▼▼ Pega aquí el UID de tu usuario (Firebase → Authentication → Usuarios). ▼▼▼
     function esAdmin() {
       return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in ['TU-CORREO@gmail.com'];
+        && request.auth.uid in ['PEGA-AQUI-TU-UID'];
     }
     // ▲▲▲
 
